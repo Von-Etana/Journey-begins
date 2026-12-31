@@ -17,6 +17,7 @@ import { CategoryShelves } from "@/components/home/CategoryShelves";
 import { NewInRack } from "@/components/home/NewInRack";
 import { CampaignManifesto } from "@/components/home/CampaignManifesto";
 import { LooksPreview } from "@/components/home/LooksPreview";
+import { BundleShowcase } from "@/components/home/BundleShowcase";
 import { ThermalReceipts } from "@/components/home/ThermalReceipts";
 import { CareLabels } from "@/components/home/CareLabels";
 import { CinematicIntro } from "@/components/cinematic/CinematicIntro";
@@ -228,6 +229,9 @@ export default function ShowcasePage() {
 
       {/* SECTION 5: Shoppable Editorial Looks */}
       <LooksPreview />
+
+      {/* SECTION 5B: Duo & Family Packs */}
+      <BundleShowcase />
 
       {/* SECTION 6: Thermal Dispatch Receipts */}
       <ThermalReceipts />

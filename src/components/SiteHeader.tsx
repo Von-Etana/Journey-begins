@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { BRAND, CurrencyCode } from "@/config/brand";
 import { useStore } from "@/context/StoreContext";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -22,7 +22,14 @@ export function SiteHeader({
   hidden = false,
 }: SiteHeaderProps) {
   const pathname = usePathname();
-  const { currency, setCurrency, cartCount, openCart } = useStore();
+  const {
+    currency,
+    setCurrency,
+    cartCount,
+    openCart,
+    wishlistCount,
+    openWishlist,
+  } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [infoModal, setInfoModal] = useState<"about" | "contact" | null>(null);
 
@@ -119,12 +126,33 @@ export function SiteHeader({
               <Search className="h-4 w-4" />
             </Link>
 
+            <Link
+              href="/track"
+              className="font-ui-micro hidden py-2 text-[#111111]/75 transition-opacity hover:opacity-100 lg:inline-block"
+            >
+              TRACK
+            </Link>
+
             <button
               type="button"
-              onClick={() => setInfoModal("contact")}
-              className="font-ui-micro hidden cursor-pointer py-2 text-[#111111]/70 transition-opacity hover:opacity-100 lg:inline-block"
+              onClick={openWishlist}
+              aria-label={`Open wishlist (${wishlistCount} saved)`}
+              className="relative flex h-10 w-10 cursor-pointer items-center justify-center text-[#111111] transition-opacity hover:opacity-60"
             >
-              CONTACT
+              <Heart className="h-4 w-4" />
+              <AnimatePresence>
+                {wishlistCount > 0 && (
+                  <motion.span
+                    key={wishlistCount}
+                    initial={{ scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.6, opacity: 0 }}
+                    className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#111111] px-1 text-[9px] font-bold text-[#FFFFFF]"
+                  >
+                    {wishlistCount}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </button>
 
             <button
@@ -164,8 +192,9 @@ export function SiteHeader({
             >
               <div className="flex flex-col gap-1 px-6 py-4">
                 {[
-                  { label: "HOME RAIL", href: "/" },
+                  { label: "HOME RUNWAY", href: "/" },
                   ...BRAND.storeNav,
+                  { label: "TRACK ORDER", href: "/track" },
                 ].map((item) => (
                   <Link
                     key={item.href}

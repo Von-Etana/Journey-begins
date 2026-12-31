@@ -141,6 +141,16 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/#bundles" className="hover:text-[#FFFFFF]">
+                  Duo &amp; Family Packs
+                </Link>
+              </li>
+              <li>
+                <Link href="/track" className="hover:text-[#FFFFFF]">
+                  Track Your Order
+                </Link>
+              </li>
+              <li>
                 <Link href="/#care-labels" className="hover:text-[#FFFFFF]">
                   Craft &amp; Care Guide
                 </Link>

@@ -26,11 +26,23 @@ export interface Product {
   availabilityUrl: string;
   colours: ProductColour[];
   sizes: string[];
+  /** Per-size inventory count (0 = sold out, 1-3 = low stock) */
+  stockBySize?: Record<string, number>;
   description: string;
   bullets: string[];
   isNew?: boolean;
   isRailDrop?: boolean;
   material?: string;
+}
+
+export interface ProductBundle {
+  id: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  discountPercent: number;
+  image: string;
+  productIds: string[];
 }
 
 export interface CategoryMeta {
@@ -103,6 +115,7 @@ export const PRODUCTS: Product[] = [
       },
     ],
     sizes: ["S", "M", "L", "XL"],
+    stockBySize: { S: 6, M: 2, L: 3, XL: 0 },
     description:
       "Signature two-piece heavyweight fleece tracksuit in deep obsidian, finished with our embroidered JB crown crest on the chest and leg and bold JOURNEY BEGINS typography across the back.",
     bullets: [
@@ -138,6 +151,7 @@ export const PRODUCTS: Product[] = [
       },
     ],
     sizes: ["S", "M", "L", "XL"],
+    stockBySize: { S: 4, M: 2, L: 5, XL: 1 },
     description:
       "Rich espresso-cocoa crewneck and relaxed wide-leg sweatpant pairing. Cut with dropped shoulders, tonal ribbed cuffs, and the statement JOURNEY BEGINS back print.",
     bullets: [
@@ -174,6 +188,7 @@ export const PRODUCTS: Product[] = [
       },
     ],
     sizes: ["S", "M", "L", "XL"],
+    stockBySize: { S: 0, M: 3, L: 4, XL: 2 },
     description:
       "Sun-washed coral short-sleeve hooded top paired with fluid drawstring wide-leg lounge pants. Engineered for warm-weather layering with full architectural drape.",
     bullets: [
@@ -247,6 +262,7 @@ export const PRODUCTS: Product[] = [
       },
     ],
     sizes: ["S", "M", "L", "XL"],
+    stockBySize: { S: 5, M: 2, L: 0, XL: 3 },
     description:
       "Architectural obsidian zip-up tracksuit distinguished by elongated ivory contrast drawcords, a crisp white full-zip line, and tailored wide-leg proportions.",
     bullets: [
@@ -594,6 +610,7 @@ export const PRODUCTS: Product[] = [
       },
     ],
     sizes: ["2Y", "4Y", "6Y", "8Y", "10Y"],
+    stockBySize: { "2Y": 4, "4Y": 2, "6Y": 5, "8Y": 1, "10Y": 0 },
     description:
       "Mini-me edition of our signature two-piece tee and jogger set crafted in ultra-soft 280GSM combed cotton with the JB crown crest and JOURNEY BEGINS back print.",
     bullets: [
@@ -777,6 +794,44 @@ export const CARE_LABELS: CareLabelSpec[] = [
     composition: "LAGOS SAME-DAY · DHL EXPRESS GLOBAL (2–4 DAYS)",
     note: "Packed in custom garment bags with archival tissue and a printed thermal dispatch slip for every order.",
     symbol: "DHL",
+  },
+];
+
+export function getSizeStock(product: Product, size: string): number {
+  if (!product.stockBySize) return 8;
+  return product.stockBySize[size] ?? 6;
+}
+
+export const BUNDLES: ProductBundle[] = [
+  {
+    id: "family-navy-pack",
+    badge: "FAMILY PACK · SAVE 12%",
+    title: "PARENT & KIDS NAVY PACK",
+    subtitle:
+      "Matching Midnight Navy Heavyweight Hoodie Set + Kids Journey Begins Set for the next generation.",
+    discountPercent: 12,
+    image: "/assets/outfits/campaign-navy-trio.webp",
+    productIds: ["navy-hoodie-set", "kids-journey-set"],
+  },
+  {
+    id: "obsidian-duo-pack",
+    badge: "DUO PACK · SAVE 10%",
+    title: "OBSIDIAN MONOCHROME DUO",
+    subtitle:
+      "Pair the Obsidian Crewneck Sweat Set with our Contrast-Cord Zip Set for full monochrome rotation.",
+    discountPercent: 10,
+    image: "/assets/outfits/look-obsidian-duo.webp",
+    productIds: ["obsidian-crewneck-set", "obsidian-zip-set"],
+  },
+  {
+    id: "navy-studio-duo",
+    badge: "DUO PACK · SAVE 10%",
+    title: "MIDNIGHT NAVY STUDIO DUO",
+    subtitle:
+      "Two heavyweight navy icons—the 480GSM Pullover Hoodie Set and the Bone-Crest Crewneck Set.",
+    discountPercent: 10,
+    image: "/assets/outfits/look-navy-duo.webp",
+    productIds: ["navy-hoodie-set", "navy-crewneck-set"],
   },
 ];
 

@@ -62,6 +62,7 @@ export function CheckoutView() {
     expressItem,
     clearExpressItem,
     clearCart,
+    saveOrder,
     promoCode,
     discountRate,
     applyPromoCode,
@@ -153,6 +154,11 @@ export function CheckoutView() {
       };
 
       setPlacedOrder(order);
+      saveOrder({
+        ...order,
+        statusStep: 1,
+        trackingCode: `DHL-NG-${randomNum}08`,
+      });
       setSubmitting(false);
 
       if (isExpressMode) {
@@ -276,6 +282,12 @@ export function CheckoutView() {
           </motion.div>
 
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              href={`/track?order=${placedOrder.orderNo}`}
+              className="font-ui-micro inline-flex min-h-[46px] items-center justify-center bg-[#111111] px-6 text-white transition-opacity hover:opacity-85"
+            >
+              TRACK THIS ORDER →
+            </Link>
             <a
               href={whatsappUrl}
               target="_blank"
@@ -285,12 +297,6 @@ export function CheckoutView() {
               <MessageCircle className="h-4 w-4" />
               SEND RECEIPT TO WHATSAPP ↗
             </a>
-            <Link
-              href="/shop"
-              className="font-ui-micro inline-flex min-h-[46px] items-center justify-center border border-[#111111] bg-[#111111] px-6 text-white transition-opacity hover:opacity-85"
-            >
-              CONTINUE EXPLORING
-            </Link>
           </div>
         </main>
         <SiteFooter />

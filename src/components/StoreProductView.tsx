@@ -4,8 +4,8 @@ import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { Check, Minus, Plus, Ruler, ShieldCheck, Truck, Zap } from "lucide-react";
-import { PRODUCTS, Product } from "@/config/products";
+import { Bell, Check, Heart, Minus, Plus, Ruler, ShieldCheck, Truck, Zap } from "lucide-react";
+import { PRODUCTS, Product, getSizeStock } from "@/config/products";
 import {
   FREE_SHIPPING_THRESHOLD_BASE,
   useStore,
@@ -24,7 +24,15 @@ export function StoreProductView({ product }: StoreProductViewProps) {
   const searchParams = useSearchParams();
   const initialColour = Number(searchParams.get("colour") ?? 0);
 
-  const { addToCart, setExpressBuyItem, formatPrice } = useStore();
+  const {
+    addToCart,
+    setExpressBuyItem,
+    formatPrice,
+    toggleWishlist,
+    isWishlisted,
+    requestRestock,
+    hasRequestedRestock,
+  } = useStore();
 
   const [colourIdx, setColourIdx] = useState(
     initialColour >= 0 && initialColour < product.colours.length
@@ -38,6 +46,18 @@ export function StoreProductView({ product }: StoreProductViewProps) {
   const [qty, setQty] = useState(1);
   const [note, setNote] = useState("Select a size to add to bag or buy now.");
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [waitlistSubmitted, setWaitlistSubmitted] = useState(false);
+
+  const saved = isWishlisted(product.id);
+  const selectedStock = selectedSize
+    ? getSizeStock(product, selectedSize)
+    : null;
+  const isSelectedSoldOut = selectedStock !== null && selectedStock <= 0;
+  const isSelectedLowStock =
+    selectedStock !== null && selectedStock > 0 && selectedStock <= 3;
+  const alreadyNotified =
+    selectedSize ? hasRequestedRestock(product.id, selectedSize) : false;
 
   // Gallery state
   const [activeSlide, setActiveSlide] = useState(0);
@@ -252,19 +272,36 @@ export function StoreProductView({ product }: StoreProductViewProps) {
               </Link>
             </div>
 
-            {/* Title */}
-            <h1 className="font-title-condensed text-3xl leading-[1.02] tracking-wide text-[#111111] sm:text-4xl">
-              {product.title}
-            </h1>
+            {/* Title + Save to Wishlist Heart */}
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="font-title-condensed text-3xl leading-[1.02] tracking-wide text-[#111111] sm:text-4xl">
+                {product.title}
+              </h1>
+              <button
+                type="button"
+                aria-pressed={saved}
+                aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+                onClick={() => toggleWishlist(product.id)}
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-black/15 bg-white text-[#111111] transition-colors hover:border-[#111111]"
+              >
+                <Heart
+                  className={`h-4 w-4 ${saved ? "fill-[#111111]" : ""}`}
+                />
+              </button>
+            </div>
 
-            {/* Formatted Price + Edition Tag */}
+            {/* Formatted Price + Live Scarcity Indicator */}
             <div className="mt-3 flex items-center justify-between gap-3">
               <p className="text-lg font-semibold tracking-tight text-[#111111]">
                 {formatPrice(product.price)}
               </p>
               <span className="font-ui-micro inline-flex items-center gap-1.5 bg-[#F4F4F0] px-2.5 py-1 text-[9px] text-[#111111]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#111111]" />
-                IN STOCK · SMALL BATCH
+                {isSelectedSoldOut
+                  ? `SIZE ${selectedSize} SOLD OUT`
+                  : isSelectedLowStock
+                  ? `ONLY ${selectedStock} LEFT IN ${selectedSize}`
+                  : "IN STOCK · SMALL BATCH"}
               </span>
             </div>
 
@@ -338,6 +375,8 @@ export function StoreProductView({ product }: StoreProductViewProps) {
               </div>
               <div className="flex flex-wrap gap-2">
                 {product.sizes.map((size) => {
+                  const stock = getSizeStock(product, size);
+                  const soldOut = stock <= 0;
                   const selected = selectedSize === size;
                   return (
                     <button
@@ -347,11 +386,20 @@ export function StoreProductView({ product }: StoreProductViewProps) {
                       onClick={() => {
                         setSelectedSize(size);
                         setSizeError(false);
-                        setNote(`Size ${size} selected — ready for dispatch.`);
+                        setWaitlistSubmitted(false);
+                        setNote(
+                          soldOut
+                            ? `Size ${size} is currently sold out — join the restock waitlist below.`
+                            : stock <= 3
+                            ? `Size ${size} selected — only ${stock} piece${stock === 1 ? "" : "s"} remaining.`
+                            : `Size ${size} selected — ready for dispatch.`
+                        );
                       }}
-                      className={`font-ui-micro flex h-11 min-w-11 cursor-pointer items-center justify-center border px-2.5 transition-colors ${
+                      className={`font-ui-micro relative flex h-11 min-w-11 cursor-pointer items-center justify-center border px-2.5 transition-colors ${
                         selected
                           ? "border-[#111111] bg-[#111111] text-[#FFFFFF]"
+                          : soldOut
+                          ? "border-black/15 bg-[#F6F6F3] text-[#8A8A87] line-through hover:border-black/40"
                           : "border-black/20 bg-white text-[#111111] hover:border-black"
                       }`}
                     >
@@ -388,34 +436,76 @@ export function StoreProductView({ product }: StoreProductViewProps) {
               </div>
             </div>
 
-            {/* Primary Add to Cart & Express Buy Now CTAs */}
-            <div className="mt-7 space-y-2.5">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.985 }}
-                onClick={handleAddToCart}
-                className="font-ui-micro flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 bg-[#111111] text-white transition-opacity hover:opacity-88"
-              >
-                {addedFeedback ? (
-                  <>
-                    <Check className="h-4 w-4 text-[#FFFFFF]" />
-                    ADDED TO BAG
-                  </>
+            {/* Primary Add to Cart / Express Buy Now OR Sold-Out Restock Waitlist */}
+            {isSelectedSoldOut && selectedSize ? (
+              <div className="mt-7 border border-[#111111] bg-[#F6F6F3] p-4">
+                <p className="font-ui-micro flex items-center gap-2 text-[10px] font-bold text-[#111111]">
+                  <Bell className="h-3.5 w-3.5" />
+                  SIZE {selectedSize} SOLD OUT · RESTOCK WAITLIST
+                </p>
+                {waitlistSubmitted || alreadyNotified ? (
+                  <p className="mt-2.5 flex items-center gap-2 text-xs font-medium text-[#111111]">
+                    <Check className="h-4 w-4" />
+                    You&apos;re on the priority restock list for Size{" "}
+                    {selectedSize}. We&apos;ll notify you first.
+                  </p>
                 ) : (
-                  <>ADD TO CART — {formatPrice(product.price * qty)}</>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!waitlistEmail.trim()) return;
+                      requestRestock(product.id, selectedSize, waitlistEmail);
+                      setWaitlistSubmitted(true);
+                      setWaitlistEmail("");
+                    }}
+                    className="mt-3 flex flex-col gap-2 sm:flex-row"
+                  >
+                    <input
+                      type="email"
+                      required
+                      value={waitlistEmail}
+                      onChange={(e) => setWaitlistEmail(e.target.value)}
+                      placeholder="Enter email for restock alert"
+                      className="h-10 flex-1 border border-black/20 bg-white px-3 text-xs focus:border-black focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="font-ui-micro h-10 cursor-pointer bg-[#111111] px-4 text-[10px] text-white hover:opacity-85"
+                    >
+                      NOTIFY ME
+                    </button>
+                  </form>
                 )}
-              </motion.button>
+              </div>
+            ) : (
+              <div className="mt-7 space-y-2.5">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.985 }}
+                  onClick={handleAddToCart}
+                  className="font-ui-micro flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 bg-[#111111] text-white transition-opacity hover:opacity-88"
+                >
+                  {addedFeedback ? (
+                    <>
+                      <Check className="h-4 w-4 text-[#FFFFFF]" />
+                      ADDED TO BAG
+                    </>
+                  ) : (
+                    <>ADD TO CART — {formatPrice(product.price * qty)}</>
+                  )}
+                </motion.button>
 
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.985 }}
-                onClick={handleBuyNow}
-                className="font-ui-micro flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 border border-[#111111] bg-[#FFFFFF] font-bold text-[#111111] transition-all hover:bg-[#111111] hover:text-[#FFFFFF]"
-              >
-                <Zap className="h-3.5 w-3.5" />
-                BUY IT NOW · EXPRESS CHECKOUT
-              </motion.button>
-            </div>
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.985 }}
+                  onClick={handleBuyNow}
+                  className="font-ui-micro flex min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 border border-[#111111] bg-[#FFFFFF] font-bold text-[#111111] transition-all hover:bg-[#111111] hover:text-[#FFFFFF]"
+                >
+                  <Zap className="h-3.5 w-3.5" />
+                  BUY IT NOW · EXPRESS CHECKOUT
+                </motion.button>
+              </div>
+            )}
 
             {/* Status / Validation note */}
             <p

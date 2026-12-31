@@ -4,6 +4,7 @@ import { StoreProvider } from "@/context/StoreContext";
 import { Ticker } from "@/components/Ticker";
 import { MotionProvider } from "@/components/MotionProvider";
 import { CartDrawer } from "@/components/CartDrawer";
+import { WishlistDrawer } from "@/components/WishlistDrawer";
 import { CartToast } from "@/components/CartToast";
 import { SmoothScrollProvider } from "@/components/cinematic/SmoothScrollProvider";
 import { EditorialCursor } from "@/components/cinematic/EditorialCursor";
@@ -48,6 +49,7 @@ export default function RootLayout({
               <ScrollProgressBar />
               {children}
               <CartDrawer />
+              <WishlistDrawer />
               <CartToast />
               <Ticker />
               <EditorialCursor />

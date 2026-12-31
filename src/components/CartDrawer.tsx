@@ -208,6 +208,11 @@ export function CartDrawer() {
                               <p className="font-ui-micro mt-1 text-[#8a8a87]">
                                 {item.colourName} · SIZE {item.size}
                               </p>
+                              {item.bundleTag && (
+                                <p className="font-ui-micro mt-1 inline-block bg-[#F4F4F0] px-1.5 py-0.5 text-[9px] text-[#111111]">
+                                  {item.bundleTag}
+                                </p>
+                              )}
                             </div>
                             <button
                               type="button"
