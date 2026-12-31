@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+:root {
+  --font-archivo: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-space-grotesk: "Space Grotesk", "Segoe UI", Consolas, sans-serif;
+  --bg: #ededea;
+  --ink: #111111;
+  --ink-soft: #1d1d1f;
+  --ink-muted: #8a8a87;
+  --accent: #111111;
+  --accent-ink: #111111;
+  --rail-y: 40vh;
+  --garment-h: clamp(200px, 33vh, 380px);
+  --ticker-h: 28px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --rail-y: 34vh;
+    --garment-h: clamp(150px, 30vh, 250px);
+  }
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-accent: var(--accent);
+  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-mono-ui: var(--font-space-grotesk), "Segoe UI", Consolas, sans-serif;
+}
+
+html {
+  font-size: 17.5px;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-space-grotesk), "Segoe UI", Consolas, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Gallery Wall subtle radial vignette */
+.gallery-wall {
+  background-color: var(--bg);
+  background-image: radial-gradient(
+    ellipse 78% 72% at 50% 45%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(0, 0, 0, 0.09) 100%
+  );
+}
+
+/* Editorial Typography Utilities */
+.font-ui-micro {
+  font-family: var(--font-space-grotesk), "Segoe UI", Consolas, sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+
+.font-title-expanded {
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  text-transform: uppercase;
+}
+
+.font-title-condensed {
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-variation-settings: "wdth" 68;
+  text-transform: uppercase;
+}
+
+.font-headline {
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  font-variation-settings: "wdth" 100;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Wall-mounted Chrome Clothes Rail */
+.chrome-rail {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to bottom,
+    #ffffff 0%,
+    #e6e6e3 16%,
+    #a9a9a6 34%,
+    #6f6f6c 54%,
+    #959592 70%,
+    #d2d2cf 86%,
+    #a3a3a0 100%
+  );
+  border-bottom: 1px solid rgba(0, 0, 0, 0.28);
+  box-shadow: 0 18px 14px -12px rgba(0, 0, 0, 0.25);
+}
+
+.rail-bracket {
+  width: 16px;
+  height: 32px;
+  border-radius: 3px;
+  background: linear-gradient(
+    135deg,
+    #e2e2df 0%,
+    #b6b6b2 45%,
+    #8b8b87 75%,
+    #cfcfcc 100%
+  );
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 2px 6px 10px -2px rgba(0, 0, 0, 0.22);
+}
+
+.rail-screw {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #f5f5f3, #666663);
+  box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.45);
+}
+
+/* Soft wall shadow cast behind each hanging garment */
+.garment-wall-shadow {
+  filter: brightness(0) blur(8px);
+  opacity: 0.18;
+  transform: translate(4%, 4%);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Clipped-corner vertical hang-tag */
+.hang-tag-card {
+  width: 32px;
+  height: 78px;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%, 0 7px);
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.28);
+}
+
+/* Seamless infinite marquee ticker */
+@keyframes ticker-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 34s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+/* Store dark studio backdrop */
+.store-studio-bg {
+  background: radial-gradient(circle at 50% 45%, #3b3b3b 0%, #050505 100%);
+}
+
+/* Hide scrollbars cleanly for mobile gallery */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 3px;
+}
+
+/* Thermal receipt serrated bottom tear edge */
+.receipt-tear {
+  position: relative;
+}
+.receipt-tear::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 8px;
+  background: linear-gradient(135deg, #fbfbf8 50%, transparent 50%),
+    linear-gradient(225deg, #fbfbf8 50%, transparent 50%);
+  background-size: 12px 8px;
+  background-repeat: repeat-x;
+}
+
+/* Woven garment care label stitched border */
+.care-label-stitch {
+  background-image: repeating-linear-gradient(
+      90deg,
+      rgba(17, 17, 17, 0.22) 0 6px,
+      transparent 6px 11px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(17, 17, 17, 0.22) 0 6px,
+      transparent 6px 11px
+    );
+  background-size: 100% 1px, 1px 100%;
+  background-position: 0 0, 0 0;
+  background-repeat: no-repeat;
+}
+
+/* Subtle 35mm editorial film grain overlay */
+.editorial-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-grain {
+    display: none;
+  }
+}
